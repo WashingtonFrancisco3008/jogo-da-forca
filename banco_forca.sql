@@ -1,6 +1,6 @@
 -- ====================================================================
 -- BANCO DE DADOS: JOGO DA FORCA (SQLite)
--- Total de palavras: 230
+-- Total de palavras: 240
 -- ====================================================================
 
 CREATE TABLE IF NOT EXISTS palavras (
@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS palavras (
 );
 
 -- ====================================================================
--- TEMA: PROFISSAO (55 palavras)
+-- TEMA: PROFISSAO (60 palavras)
 -- ====================================================================
 INSERT INTO palavras (tema, palavra) VALUES
 ('profissao', 'MEDICO'),
@@ -24,7 +24,7 @@ INSERT INTO palavras (tema, palavra) VALUES
 ('profissao', 'VETERINARIO'),
 ('profissao', 'PSICOLOGO'),
 ('profissao', 'JORNALISTA'),
-('profissao', 'PROGRAMADOR'),
+('profissao', 'FAXINEIRA'),
 ('profissao', 'DESIGNER'),
 ('profissao', 'ELETRICISTA'),
 ('profissao', 'MECANICO'),
@@ -51,7 +51,7 @@ INSERT INTO palavras (tema, palavra) VALUES
 ('profissao', 'RECEPCIONISTA'),
 ('profissao', 'VENDEDOR'),
 ('profissao', 'CAIXA'),
-('profissao', 'GERENTE'),
+('profissao', 'ANALISTA DE SISTEMA'),
 ('profissao', 'DIRETOR'),
 ('profissao', 'ATOR'),
 ('profissao', 'CANTOR'),
@@ -67,6 +67,11 @@ INSERT INTO palavras (tema, palavra) VALUES
 ('profissao', 'QUIMICO'),
 ('profissao', 'FISICO'),
 ('profissao', 'MATEMATICO'),
+('profissao', 'PROGRAMADOR'),
+('profissao', 'CERAMISTA'),
+('profissao', 'PEDAGOGO'),
+('profissao', 'ESCRITOR'),
+('profissao', 'METEREOLOGISTA'),
 ('profissao', 'HISTORIADOR');
 
 -- ====================================================================
@@ -192,10 +197,11 @@ INSERT INTO palavras (tema, palavra) VALUES
 ('animal', 'TARTARUGA'),
 ('animal', 'CAMALEAO'),
 ('animal', 'IGUANA'),
+('animal', 'ONÇA'),
 ('animal', 'SERPENTE');
 
 -- ====================================================================
--- TEMA: OBJETO (60 palavras)
+-- TEMA: OBJETO (65 palavras)
 -- ====================================================================
 INSERT INTO palavras (tema, palavra) VALUES
 ('objeto', 'COMPUTADOR'),
@@ -257,4 +263,9 @@ INSERT INTO palavras (tema, palavra) VALUES
 ('objeto', 'ALICATE'),
 ('objeto', 'CHAVE'),
 ('objeto', 'PARAFUSO'),
-('objeto', 'LANTERNA');
+('objeto', 'LANTERNA'),
+('objeto', 'BALDE'),
+('objeto', 'BOLSA'),
+('objeto', 'CARREGADOR'),
+('objeto', 'ESMALTE'),
+('objeto', 'MANGUEIRA');
