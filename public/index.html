@@ -29,6 +29,19 @@ button:focus-visible{outline:3px solid var(--ouro);outline-offset:2px}
 p b{color:var(--giz);font-weight:400}
 input{font:inherit;width:100%;margin-bottom:10px;padding:8px 12px;border-radius:10px;border:2px solid var(--linha);background:rgba(0,0,0,.2);color:var(--giz)}
 input:focus-visible{outline:3px solid var(--ouro)}
+select{
+  font:inherit;
+  width:100%;
+  margin-bottom:10px;
+  padding:8px 12px;
+  border-radius:10px;
+  border:2px solid var(--linha);
+  background:var(--lousa2);
+  color:var(--giz);
+}
+select:focus-visible{
+  outline:3px solid var(--ouro);
+}
 p.erro{color:var(--erro);min-height:1.3em;margin:0 0 6px}
 .topo{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
 .topo .sp{flex:1}
@@ -90,6 +103,16 @@ svg{width:200px;flex:none}
     <p>Escolha a palavra e jogue neste aparelho ou envie o link para os amigos.</p>
     <input id="cPal" type="password" placeholder="Palavra secreta" maxlength="30" autocomplete="off">
     <input id="cDica" type="text" placeholder="Tema ou dica (opcional)" maxlength="30" autocomplete="off">
+    <label for="cTempo">Tempo para descobrir a palavra:</label>
+<select id="cTempo">
+  <option value="30">30 segundos</option>
+  <option value="45">45 segundos</option>
+  <option value="60" selected>1 minuto</option>
+  <option value="90">1 minuto e 30 segundos</option>
+  <option value="120">2 minutos</option>
+  <option value="180">3 minutos</option>
+  <option value="300">5 minutos</option>
+</select>
     <p id="cMsg" class="erro" aria-live="polite"></p>
     <div class="grupo"><button class="principal" id="cJogar">Jogar neste aparelho</button><button id="cLink">Copiar link</button></div>
   </div>
@@ -196,7 +219,9 @@ function tentar(l){
 }
 
 function desenhar(){
-  const fase=cfg.modo==='fase', mostraTema=cfg.dif==='facil', temTimer=cfg.dif==='dificil';
+  const fase=cfg.modo==='fase',
+      mostraTema=cfg.dif==='facil',
+      temTimer=cfg.modo==='custom'||cfg.dif==='dificil';
   $('cModo').innerHTML=cfg.modo==='custom'?'<b>Personalizado</b>':(fase?'Fase':'Infinito')+' · <b>'+{facil:'Fácil',medio:'Médio',dificil:'Difícil'}[cfg.dif]+'</b>';
   $('cTema').innerHTML=mostraTema?'Tema: <b>'+rot(jogo.tema)+'</b>':'Tema: <b>?</b>';
   $('cPlacar').innerHTML=cfg.modo==='custom'?'':fase?'Palavra <b>'+Math.min(placar.ok+1,TOTAL)+'/'+TOTAL+'</b>':'Acertos <b>'+placar.ok+'</b> · Erros <b>'+placar.x+'</b>';
@@ -205,10 +230,15 @@ function desenhar(){
   $('tempo').classList.toggle('hidden',!temTimer);$('relogio').classList.toggle('hidden',!temTimer);
   if(temTimer){
     const u=jogo.rest<=10&&!jogo.fim;
-    $('barra').style.width=(jogo.rest/TEMPO*100)+'%';
+    $('barra').style.width=(jogo.rest/(jogo.limite||TEMPO)*100)+'%';
     $('tempo').classList.toggle('urgente',u);$('relogio').classList.toggle('urgente',u);
-    $('relogio').textContent='0:'+String(jogo.rest).padStart(2,'0');
-  }
+  const min=Math.floor(jogo.rest/60);
+  const seg=jogo.rest%60;
+
+$('relogio').textContent=
+  String(min).padStart(2,'0')+':'+
+  String(seg).padStart(2,'0');
+}
   document.querySelectorAll('.parte').forEach((p,i)=>p.classList.toggle('v',i<jogo.erros));
 
   $('palavra').innerHTML='';
@@ -266,28 +296,91 @@ const decodif=h=>JSON.parse(decodeURIComponent(escape(atob(h.replace(/-/g,'+').r
 function aviso(t,erro){$('cMsg').textContent=t;$('cMsg').className=erro?'erro':'';}
 function lerCustom(){
   const p=$('cPal').value.trim().replace(/\s+/g,' ').toUpperCase();
-  if(!validaPal(p)){aviso('Digite uma palavra usando só letras, espaços e hífen.',true);return null;}
-  aviso('');return {p,d:limpa($('cDica').value)};
+
+  if(!validaPal(p)){
+    aviso('Digite uma palavra usando só letras, espaços e hífen.',true);
+    return null;
+  }
+
+  const d=limpa($('cDica').value);
+  const t=Number($('cTempo').value);
+
+  aviso('');
+
+  return {p,d,t};
 }
-function iniciarCustom(p,d){
-  parar();placar={ok:0,x:0};cfg={modo:'custom',dif:d?'facil':'medio'};
-  jogo={tema:d,palavra:p,tentadas:new Set(),erros:0,fim:null,rest:TEMPO};
-  tela('jogo');desenhar();
+
+function iniciarCustom(p,d,tempo){
+  parar();
+
+  placar={ok:0,x:0};
+
+  cfg={modo:'custom',dif:d?'facil':'medio'};
+
+  jogo={
+    tema:d,
+    palavra:p,
+    tentadas:new Set(),
+    erros:0,
+    fim:null,
+    rest:tempo,
+    limite:tempo
+  };
+
+  tela('jogo');
+  desenhar();
+
+  timer=setInterval(()=>{
+    if(!jogo||jogo.fim){
+      parar();
+      return;
+    }
+
+    jogo.rest--;
+
+    if(jogo.rest<=0){
+      jogo.rest=0;
+      finalizar('tempo');
+    }
+
+    desenhar();
+  },1000);
 }
+
 function sair(){
   parar();jogo=null;
   try{history.replaceState(null,'',location.pathname+location.search);}catch{}
   tela('menu');
 }
-$('cJogar').onclick=()=>{const c=lerCustom();if(!c)return;$('cPal').value='';iniciarCustom(c.p,c.d);};
+$('cJogar').onclick=()=>{
+  const c=lerCustom();
+
+  if(!c)return;
+
+  $('cPal').value='';
+
+  iniciarCustom(c.p,c.d,c.t);
+};
 $('cLink').onclick=()=>{
   const c=lerCustom();if(!c)return;
   const url=location.origin+location.pathname+'#d='+codif(c);
   navigator.clipboard.writeText(url).then(()=>aviso('Link copiado! Cole no WhatsApp ou onde quiser.',false))
     .catch(()=>window.prompt('Copie o link:',url));
 };
-if(location.hash.startsWith('#d=')){ // abriu por um link compartilhado
-  try{const o=decodif(location.hash.slice(3));if(validaPal(o.p))iniciarCustom(o.p,limpa(o.d));}catch{}
+if(location.hash.startsWith('#d=')){
+  try{
+    const o=decodif(location.hash.slice(3));
+
+    if(validaPal(o.p)){
+      const tempos=[30,45,60,90,120,180,300];
+
+      const t=tempos.includes(Number(o.t))
+        ? Number(o.t)
+        : 60;
+
+      iniciarCustom(o.p,limpa(o.d),t);
+    }
+  }catch{}
 }
 carregarTemas();
 </script>
